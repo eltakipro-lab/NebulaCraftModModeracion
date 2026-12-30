@@ -259,7 +259,12 @@ public class ModeracionScreen extends Screen {
 
       // Título
       Text titulo = Text.literal("✦ Panel NebulaCraft ✦");
-      context.drawCenteredTextWithShadow(this.textRenderer, titulo, this.panelX + this.panelAncho / 2, this.panelTopY + 4, DORADO);
+      MatrixStack matrices = context.getMatrices();
+      matrices.push();
+      matrices.translate(this.panelX + this.panelAncho / 2.0F, 4.0F, 0.0F);
+      matrices.scale(2.0F, 2.0F, 1.0F); // tamaño del título
+      context.drawCenteredTextWithShadow(this.textRenderer, titulo, 0, 0, DORADO);
+      matrices.pop();
    }
 
    // =====================================================================
@@ -283,7 +288,7 @@ public class ModeracionScreen extends Screen {
       this.controles.clear();
 
       this.panelX = 20;
-      this.panelTopY = 4;
+      this.panelTopY = 24; // deja sitio para el título encima del borde
       this.panelBottomY = this.height - 4;
 
       Random azar = new Random(31L);
@@ -299,7 +304,7 @@ public class ModeracionScreen extends Screen {
       this.mostrarRegistro = this.registroX + this.registroAncho + 20 <= this.width
          && this.registroCajaBottomY - this.registroCajaTopY >= 80;
 
-      this.rolesY = this.panelTopY + 18;
+      this.rolesY = this.panelTopY + 6;
 
       // ----- Pestañas pequeñas (HELPER, T-MOD y MOD) -----
       this.tabsY = this.rolesY;
