@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "moderacion-nebulacraft",
+  "version": "1.0.0",
+  "name": "Moderación NebulaCraft",
+  "description": "Panel de moderación para el staff de NebulaCraft.",
+  "authors": [
+    "_SrTakituya"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/moderacion-nebulacraft/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.nebulacraft.moderacion.ModeracionModClient"
+    ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": [
+        
+      ]
+    }
+  }
+}
