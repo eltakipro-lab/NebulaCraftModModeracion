@@ -425,6 +425,8 @@ public class ModeracionScreen extends Screen {
       registrar(BotonNaranja.nuevo(Text.literal("Staff"), b -> this.enviar("staff"))
          .dimensions(xUtil, this.utilidadesY, anchoUtil, altoUtil).build());
 
+      registrar(BotonNaranja.nuevo(Text.literal("Alerts"), b -> this.enviar("grim alerts"))
+         .dimensions(this.panelX, warnY, anchoUtil, altoUtil).build());
       registrar(BotonNaranja.nuevo(Text.literal("Warn"), b -> this.ejecutarWarn())
          .dimensions(xGm, warnY, anchoGm, altoUtil).build());
       this.gamemodeBtn = registrar(BotonNaranja.nuevo(Text.literal("Gamemode"), b -> {
