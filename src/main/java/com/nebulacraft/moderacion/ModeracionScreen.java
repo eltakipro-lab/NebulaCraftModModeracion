@@ -83,7 +83,7 @@ public class ModeracionScreen extends Screen {
    private enum Rol { NINGUNO, HELPER, TMOD, MOD }
    private enum Pestana { MUTES, BANEOS, TMOD, MOD }
 
-   private Rol rolActual = Rol.NINGUNO;
+   private Rol rolActual = Rol.MOD;
    private Pestana pestanaActual = Pestana.MUTES;
    private int nivelActual = 1;
    private boolean usarIp = false;   // Baneos, T-Mod y Mod: /ban o /ipban
@@ -108,10 +108,6 @@ public class ModeracionScreen extends Screen {
    private Config.Motivo motivoBanSel;
    private Config.Motivo motivoTModSel;
    private Config.Motivo motivoModSel;
-
-   private BotonNaranja btnHelper;
-   private BotonNaranja btnTMod;
-   private BotonNaranja btnMod;
    private BotonNaranja tabMutesBtn;
    private BotonNaranja tabBaneosBtn;
    private BotonNaranja motivoBtn;
@@ -288,21 +284,10 @@ public class ModeracionScreen extends Screen {
       this.mostrarRegistro = this.registroX + this.registroAncho + 20 <= this.width
          && this.registroCajaBottomY - this.registroCajaTopY >= 80;
 
-      // ----- Botones de rol (siempre visibles) -----
       this.rolesY = this.panelTopY + 18;
-      int anchoRol = (this.panelAncho - 8) / 3;
-      this.btnHelper = BotonNaranja.nuevo(Text.literal("HELPER"), b -> this.cambiarRol(Rol.HELPER))
-         .dimensions(this.panelX, this.rolesY, anchoRol, ALTO).build();
-      this.btnTMod = BotonNaranja.nuevo(Text.literal("T-MOD"), b -> this.cambiarRol(Rol.TMOD))
-         .dimensions(this.panelX + anchoRol + 4, this.rolesY, anchoRol, ALTO).build();
-      this.btnMod = BotonNaranja.nuevo(Text.literal("MOD"), b -> this.cambiarRol(Rol.MOD))
-         .dimensions(this.panelX + (anchoRol + 4) * 2, this.rolesY, this.panelAncho - (anchoRol + 4) * 2, ALTO).build();
-      this.addDrawableChild(this.btnHelper);
-      this.addDrawableChild(this.btnTMod);
-      this.addDrawableChild(this.btnMod);
 
       // ----- Pestañas pequeñas (HELPER, T-MOD y MOD) -----
-      this.tabsY = this.rolesY + ALTO + 6;
+      this.tabsY = this.rolesY;
       int mitad = (this.panelAncho - 4) / 2;
       this.tabMutesBtn = registrar(BotonNaranja.nuevo(Text.literal("Mutes"), b -> this.cambiarPestana(Pestana.MUTES))
          .dimensions(this.panelX, this.tabsY, mitad, ALTO).build());
@@ -421,8 +406,6 @@ public class ModeracionScreen extends Screen {
          this.registroContenidoY1 = this.registroCajaBottomY - 6;
          this.registroCacheTamano = -1;
       }
-
-      this.actualizarRolesBotones();
       this.actualizarPestanasBotones();
       this.actualizarEtiquetasSancion();
       this.construirFilas();
@@ -443,42 +426,6 @@ public class ModeracionScreen extends Screen {
    // =====================================================================
    // Roles y visibilidad
    // =====================================================================
-
-   private void cambiarRol(Rol rol) {
-      this.rolActual = rol;
-      this.motivosAbierto = false;
-      switch (rol) {
-         case HELPER:
-            if (this.pestanaActual != Pestana.MUTES && this.pestanaActual != Pestana.BANEOS) {
-               this.pestanaActual = Pestana.MUTES;
-            }
-            break;
-         case TMOD:
-            if (this.pestanaActual != Pestana.MUTES && this.pestanaActual != Pestana.TMOD) {
-               this.pestanaActual = Pestana.MUTES;
-            }
-            break;
-         case MOD:
-            if (this.pestanaActual != Pestana.MUTES && this.pestanaActual != Pestana.MOD) {
-               this.pestanaActual = Pestana.MUTES;
-            }
-            break;
-         default:
-            break;
-      }
-      this.actualizarRolesBotones();
-      this.actualizarPestanasBotones();
-      this.actualizarEtiquetasSancion();
-      this.construirFilas();
-      this.aplicarVisibilidad();
-      this.guardarEstado();
-   }
-
-   private void actualizarRolesBotones() {
-      this.btnHelper.setSeleccionado(this.rolActual == Rol.HELPER);
-      this.btnTMod.setSeleccionado(this.rolActual == Rol.TMOD);
-      this.btnMod.setSeleccionado(this.rolActual == Rol.MOD);
-   }
 
    private void actualizarPestanasBotones() {
       this.tabMutesBtn.setSeleccionado(this.pestanaActual == Pestana.MUTES);
@@ -946,14 +893,12 @@ public class ModeracionScreen extends Screen {
       this.ultimoNickBan = props.getProperty("ultimoNickBan", "");
       this.ultimoRazonBan = props.getProperty("ultimoRazonBan", "");
       try {
-         this.rolActual = Rol.valueOf(props.getProperty("ultimoRol", "NINGUNO"));
-      } catch (IllegalArgumentException e) {
-         this.rolActual = Rol.NINGUNO;
-      }
-      try {
          this.pestanaActual = Pestana.valueOf(props.getProperty("ultimaPestana", "MUTES"));
       } catch (IllegalArgumentException e) {
          this.pestanaActual = Pestana.MUTES;
+      }
+      if (this.pestanaActual != Pestana.MUTES) {
+         this.pestanaActual = Pestana.MOD;
       }
       try {
          int nivel = Integer.parseInt(props.getProperty("nivelOpacidad", "0"));
