@@ -85,7 +85,23 @@ public class Config {
 
    // /mute Nick Tiempo Motivo
    public static String comandoMute(String usuario, Motivo motivo, int nivel) {
-      return "/mute " + usuario + " " + motivo.tiempo(nivel) + " " + formatearMotivo(motivo, nivel);
+      return comandoMute(usuario, motivo, nivel, false);
+   }
+
+   // /mute Nick Tiempo Motivo  o  /ipmute Nick Tiempo Motivo
+   public static String comandoMute(String usuario, Motivo motivo, int nivel, boolean porIp) {
+      String cmd = porIp ? "/ipmute " : "/mute ";
+      return cmd + usuario + " " + motivo.tiempo(nivel) + " " + formatearMotivo(motivo, nivel);
+   }
+
+   // /unmute Nick Razón (razón libre)
+   public static String comandoUnmute(String usuario, String razon) {
+      return "/unmute " + usuario + " " + razon;
+   }
+
+   // /unban Nick Razón (razón libre)
+   public static String comandoUnban(String usuario, String razon) {
+      return "/unban " + usuario + " " + razon;
    }
 
    // /ban Nick Tiempo Motivo  o  /ipban Nick Tiempo Motivo
