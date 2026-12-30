@@ -127,6 +127,13 @@ public class ModeracionScreen extends Screen {
    private BotonNaranja transparenciaBtn;
 
    private boolean motivosAbierto;
+
+   // ===== Mini panel de Gamemode =====
+   private static final int GM_ANCHO = 150;
+   private static final String[] GM_NOMBRES = {"Survival  (/gms)", "Creativo  (/gmc)", "Spectator  (/gmsp)"};
+   private static final String[] GM_COMANDOS = {"gms", "gmc", "gmsp"};
+   private boolean gamemodeAbierto;
+   private BotonNaranja gamemodeBtn;
    private int motivosScroll;
 
    // ===== Layout =====
@@ -276,8 +283,8 @@ public class ModeracionScreen extends Screen {
       this.controles.clear();
 
       this.panelX = 20;
-      this.panelTopY = 20;
-      this.panelBottomY = this.height - 20;
+      this.panelTopY = 4;
+      this.panelBottomY = this.height - 4;
 
       Random azar = new Random(31L);
       this.estrellas = new int[120];
@@ -396,22 +403,34 @@ public class ModeracionScreen extends Screen {
       this.transparenciaBtn = registrar(BotonNaranja.nuevo(Text.literal(this.textoOpacidad()), b -> this.alternarOpacidad())
          .dimensions(this.panelX + this.panelAncho - 110, this.cerrarY, 110, ALTO).build());
 
-      // ----- Utilidades -----
-      this.utilidadesLabelY = this.cerrarY + ALTO + 6;
-      this.utilidadesY = this.utilidadesLabelY + 10;
+      // ----- Utilidades: Warn arriba de Gamemode y Vanish debajo -----
+      int warnY = this.cerrarY + ALTO + 4;
+      // La altura se reduce en pantallas pequeñas para que quepan los tres
+      int altoUtil = Math.max(12, Math.min(ALTO, (this.panelBottomY - 4 - warnY - 4) / 3));
+      this.utilidadesY = warnY + altoUtil + 2;
+      this.utilidadesLabelY = this.utilidadesY - 2;
       int anchoUtil = (this.panelAncho - 8) / 3;
       int xUtil = this.panelX;
+      int xGm = this.panelX + 2 * (anchoUtil + 4);
+      int anchoGm = this.panelX + this.panelAncho - xGm;
 
       registrar(BotonNaranja.nuevo(Text.literal("Fly"), b -> this.enviar("fly"))
-         .dimensions(xUtil, this.utilidadesY, anchoUtil, ALTO).build());
+         .dimensions(xUtil, this.utilidadesY, anchoUtil, altoUtil).build());
       xUtil += anchoUtil + 4;
       registrar(BotonNaranja.nuevo(Text.literal("Staff"), b -> this.enviar("staff"))
-         .dimensions(xUtil, this.utilidadesY, anchoUtil, ALTO).build());
-      xUtil += anchoUtil + 4;
-      registrar(BotonNaranja.nuevo(Text.literal("Gamemode"), b -> this.enviar("staffgm"))
-         .dimensions(xUtil, this.utilidadesY, this.panelX + this.panelAncho - xUtil, ALTO).build());
+         .dimensions(xUtil, this.utilidadesY, anchoUtil, altoUtil).build());
 
-      this.mensajeY = this.utilidadesY + ALTO + 14;
+      registrar(BotonNaranja.nuevo(Text.literal("Warn"), b -> this.ejecutarWarn())
+         .dimensions(xGm, warnY, anchoGm, altoUtil).build());
+      this.gamemodeBtn = registrar(BotonNaranja.nuevo(Text.literal("Gamemode"), b -> {
+            this.gamemodeAbierto = !this.gamemodeAbierto;
+            this.motivosAbierto = false;
+         })
+         .dimensions(xGm, this.utilidadesY, anchoGm, altoUtil).build());
+      registrar(BotonNaranja.nuevo(Text.literal("Vanish"), b -> this.enviar("vanish"))
+         .dimensions(xGm, this.utilidadesY + altoUtil + 2, anchoGm, altoUtil).build());
+
+      this.mensajeY = this.utilidadesY + altoUtil + 6;
 
       // ----- Registro lateral (siempre visible) -----
       if (this.mostrarRegistro) {
@@ -735,6 +754,14 @@ public class ModeracionScreen extends Screen {
       }
    }
 
+   private void ejecutarWarn() {
+      String usuario = this.usuarioActual();
+      if (usuario != null) {
+         this.enviar("warn " + usuario);
+         this.avisar("Warn enviado a " + usuario + ".");
+      }
+   }
+
    private void copiarUltimoMute() {
       if (this.ultimoNickMute.isEmpty()) {
          this.avisar("Todavía no hay ningún mute para copiar.");
@@ -897,11 +924,46 @@ public class ModeracionScreen extends Screen {
    }
 
    // =====================================================================
+   // Mini panel de Gamemode
+   // =====================================================================
+
+   private int gmX0() {
+      return this.panelX + this.panelAncho - GM_ANCHO;
+   }
+
+   private int gmY0() {
+      return this.gamemodeBtn.getY() - 3 - (14 + GM_NOMBRES.length * 18);
+   }
+
+   private void renderizarMiniPanelGamemode(DrawContext context, int mouseX, int mouseY) {
+      if (!this.gamemodeAbierto) {
+         return;
+      }
+      int x0 = this.gmX0();
+      int x1 = x0 + GM_ANCHO;
+      int y0 = this.gmY0();
+      int y1 = y0 + 14 + GM_NOMBRES.length * 18;
+      context.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, DORADO);
+      context.fill(x0, y0, x1, y1, 0xFF1A0A10);
+      context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Gamemode"), x0 + GM_ANCHO / 2, y0 + 3, DORADO);
+      for (int i = 0; i < GM_NOMBRES.length; ++i) {
+         int y = y0 + 14 + i * 18;
+         boolean encima = mouseX >= x0 && mouseX < x1 && mouseY >= y && mouseY < y + 18;
+         context.fill(x0 + 2, y + 1, x1 - 2, y + 17, encima ? VERDE_HOVER : ROJO);
+         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(GM_NOMBRES[i]), x0 + GM_ANCHO / 2, y + 5, BLANCO);
+      }
+   }
+
+   // =====================================================================
    // Entrada: teclado, ratón, scroll
    // =====================================================================
 
    @Override
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (keyCode == 256 && this.gamemodeAbierto) {
+         this.gamemodeAbierto = false;
+         return true;
+      }
       if (keyCode == 256 && this.motivosAbierto) {
          this.motivosAbierto = false;
          return true;
@@ -918,6 +980,24 @@ public class ModeracionScreen extends Screen {
 
    @Override
    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (this.gamemodeAbierto) {
+         int x0 = this.gmX0();
+         int y0 = this.gmY0();
+         if (mouseX >= x0 && mouseX < x0 + GM_ANCHO && mouseY >= y0 && mouseY < y0 + 14 + GM_NOMBRES.length * 18) {
+            if (button == 0 && mouseY >= y0 + 14) {
+               int i = (int) ((mouseY - y0 - 14) / 18.0);
+               this.gamemodeAbierto = false;
+               this.enviar(GM_COMANDOS[i]);
+            }
+            return true;
+         }
+         // Clic fuera: se cierra (el botón Gamemode ya lo alterna él mismo)
+         if (!this.gamemodeBtn.isMouseOver(mouseX, mouseY)) {
+            this.gamemodeAbierto = false;
+            return true;
+         }
+      }
+
       if (this.motivosAbierto) {
          Config.Motivo[] motivos = this.motivosActuales();
          int visibles = this.motivosVisibles(motivos.length);
@@ -1171,11 +1251,12 @@ public class ModeracionScreen extends Screen {
          // Mensaje de estado
          if (!this.mensaje.getString().isEmpty()) {
             context.drawCenteredTextWithShadow(this.textRenderer, this.mensaje,
-               this.panelX + this.panelAncho / 2, this.mensajeY, COLOR_AVISO);
+               this.panelX + this.panelAncho / 3, this.mensajeY, COLOR_AVISO);
          }
 
          this.renderizarSugerencias(context, mouseX, mouseY);
          this.renderizarDesplegableMotivos(context, mouseX, mouseY);
+         this.renderizarMiniPanelGamemode(context, mouseX, mouseY);
       }
 
       if (this.mostrarRegistro) {
