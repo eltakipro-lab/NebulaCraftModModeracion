@@ -19,7 +19,6 @@ public class Config {
       new Motivo("Insultos al servidor", "1h", "6h", "1d"),
       new Motivo("Insultos al Staff", "1h", "6h", "1d"),
       new Motivo("Links Inapropiados", "3h", "1d", "3d"),
-      new Motivo("Mentir al Staff", "15m", "1h", "6h"),
       new Motivo("Toxicidad", "15m", "1h", "6h"),
       new Motivo("Insultos", "15m", "1h", "6h")
    };
@@ -35,7 +34,7 @@ public class Config {
       new Motivo("Bug Abuse", "3d", "7d", "14d"),
       new Motivo("Alianza con Hacker", "3d", "5d", "7d"),
       new Motivo("Mentir al Staff", "7d", "14d", "30d"),
-      new Motivo("Cheating Blatant", "30d", "30d", "30d"),
+      new Motivo("Hacks Claros", "30d", "30d", "30d"),
       new Motivo("Advertising", "30d", "30d", "30d")
    };
 
@@ -44,7 +43,7 @@ public class Config {
       new Motivo("Bug Abuse", "3d", "7d", "14d"),
       new Motivo("Alianza con Hacker", "3d", "5d", "7d"),
       new Motivo("Mentir al Staff", "7d", "14d", "30d"),
-      new Motivo("Cheating Blatant", "30d", "30d", "30d"),
+      new Motivo("Hacks Claros", "30d", "30d", "30d"),
       new Motivo("Advertising", "30d", "30d", "30d"),
       new Motivo("Ban Evading", "custom", "custom", "custom"),
       new Motivo("Tpa Kill", "3d", "7d", "14d"),
